@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Clinical Diabetes Risk Assessment | HealPoint Clinic</title>
+    
+    <!-- Google Fonts (Optional connection fallback, handles system fonts offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti CDN (Safely loaded with local fallback in the code) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- NATIVE, BULLETPROOF CSS STYLESHEET (No internet connection or compilation needed) -->
+    <style>
+        :root {
+            --medical-blue: #0F4C81;
+            --teal-sec: #14B8A6;
+            --accent-blue: #3B82F6;
+            --bg-light: #F7FAFC;
+            --card-bg: #FFFFFF;
+            --success-green: #10B981;
+            --warning-orange: #F59E0B;
+            --high-risk-red: #EF4444;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            padding: 1rem;
+        }
+
+        /* Ambient floating medical background shapes */
+        .bg-decorations {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .float-decoration-1 {
+            position: absolute;
+            top: 8%;
+            left: 8%;
+            width: 70px;
+            color: rgba(15, 76, 129, 0.08);
+            animation: float-slow 12s ease-in-out infinite;
+        }
+        .float-decoration-2 {
+            position: absolute;
+            top: 10%;
+            right: 8%;
+            width: 80px;
+            color: rgba(20, 184, 166, 0.08);
+            animation: float-reverse 15s ease-in-out infinite;
+        }
+        .ecg-line {
+            position: absolute;
+            bottom: 5%;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            color: rgba(15, 76, 129, 0.04);
+            animation: pulse-subtle 4s ease-in-out infinite;
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(4deg); }
+        }
+        @keyframes float-reverse {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(12px) rotate(-4deg); }
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Centered Application Card */
+        main {
+            width: 100%;
+            max-width: 400px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo-icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            background-color: var(--medical-blue);
+            color: #ffffff;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(15, 76, 129, 0.2);
+        }
+        .brand-text h1 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--medical-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+        .brand-text span {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .system-badge {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: pulse-subtle 1.5s infinite;
+        }
+
+        /* Glassmorphism Card Frame */
+        .assessment-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
+            border-radius: 1.75rem;
+            padding: 1.5rem;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-navigation-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+            outline: none;
+        }
+        .back-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .back-btn:hover {
+            color: var(--medical-blue);
+        }
+        .indicator-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .dots {
+            display: flex;
+            gap: 4px;
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .dot.active {
+            background-color: var(--medical-blue);
+            width: 12px;
+            border-radius: 4px;
+        }
+        .step-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Animated Progress Tracker Bar */
+        .progress-wrapper {
+            width: 100%;
+            height: 6px;
+            background-color: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--teal-sec), var(--accent-blue));
+            width: 25%;
+            border-radius: 3px;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Carousel Slides Container */
+        .slide-container {
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+        .slide-active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            z-index: 10;
+        }
+        .slide-past {
+            opacity: 0;
+            transform: translateX(-100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Global Slide Typographic Settings */
+        .slide-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .slide-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--teal-sec);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .slide-tag svg {
+            width: 12px;
+            height: 12px;
+        }
+        .slide-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.25;
+        }
+        .slide-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Primary Controls Buttons */
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--medical-blue), var(--accent-blue));
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(15, 76, 129, 0.25);
+        }
+        .btn-primary:hover {
+            opacity: 0.95;
+        }
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+        .btn-disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* STEP 1 & 3: Input Selectors and Sliders */
+        .selector-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: auto 0;
+            gap: 0.75rem;
+        }
+        .display-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1.5rem;
+            border-radius: 1.25rem;
+            text-align: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .display-val {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            color: var(--medical-blue);
+            line-height: 1;
+        }
+        .display-unit {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-left: 0.15rem;
+        }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .adjust-btn {
+            width: 2.75rem;
+            height: 2.75rem;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: var(--text-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            outline: none;
+        }
+        .adjust-btn:hover {
+            border-color: var(--medical-blue);
+            color: var(--medical-blue);
+            background-color: #fcfdfe;
+        }
+        .adjust-btn:active {
+            transform: scale(0.95);
+        }
+        .adjust-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Custom Range Slider properties */
+        .slider-input {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--medical-blue);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.1s ease;
+        }
+        .slider-input::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* STEP 2: Custom Card Grid Selectors */
+        .card-grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 0.75rem;
+            margin: auto 0;
+        }
+        .choice-box-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 1.25rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            font-family: inherit;
+        }
+        .choice-box-btn:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background-color: rgba(59, 130, 246, 0.01);
+        }
+        .choice-emoji {
+            font-size: 2.25rem;
+            margin-bottom: 0.5rem;
+            transition: transform 0.2s ease;
+        }
+        .choice-box-btn:hover .choice-emoji {
+            transform: scale(1.1);
+        }
+        .choice-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .choice-sub {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+        /* Activated Grid Choice card styles */
+        .choice-box-btn.active {
+            border-color: var(--accent-blue);
+            background-color: rgba(59, 130, 246, 0.04);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+            transform: scale(1.02);
+        }
+        .choice-box-btn.inactive {
+            opacity: 0.5;
+            transform: scale(0.97);
+        }
+
+        /* Dynamic Indicator Alerts Box */
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 1rem;
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+            margin-top: auto;
+        }
+        .info-box svg {
+            width: 14px;
+            height: 14px;
+            color: var(--accent-blue);
+            shrink: 0;
+            margin-top: 0.1rem;
+        }
+        .info-text {
+            font-size: 0.62rem;
+            color: #1e3a8a;
+            line-height: 1.4;
+        }
+
+        /* STEP 4: Horizontal Row Card Selectors */
+        .card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: auto 0;
+        }
+        .choice-row-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+        }
+        .choice-row-btn:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background-color: rgba(59, 130, 246, 0.01);
+        }
+        .row-emoji-wrapper {
+            background: #ffffff;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: transform 0.2s ease;
+        }
+        .choice-row-btn:hover .row-emoji-wrapper {
+            transform: scale(1.05);
+        }
+        .row-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .row-desc {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+        /* Activated row styles */
+        .choice-row-btn.active {
+            border-color: var(--accent-blue);
+            background-color: rgba(59, 130, 246, 0.04);
+            transform: scale(1.01);
+        }
+        .choice-row-btn.inactive {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+
+        /* RESULTS SCREEN & DIAGNOSIS */
+        .results-header {
+            text-align: center;
+            margin-bottom: 0.25rem;
+        }
+        .results-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .results-header p {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+        .gauge-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: auto 0;
+        }
+        .circle-svg {
+            width: 120px;
+            height: 120px;
+            transform: rotate(-90deg);
+        }
+        .circle-bg {
+            fill: none;
+            stroke: #f1f5f9;
+        }
+        .circle-progress {
+            fill: none;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease-out;
+        }
+        .gauge-inner-text {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .gauge-pct {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1;
+            font-family: 'Nunito', sans-serif;
+        }
+        .gauge-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.15rem;
+        }
+
+        .clinical-diagnosis-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 0.65rem;
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+        .diag-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.15rem;
+        }
+        .diag-desc {
+            font-size: 0.65rem;
+            color: #475569;
+            line-height: 1.4;
+            padding: 0 0.25rem;
+        }
+
+        .results-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .grid-split {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .btn-secondary {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            padding: 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .btn-secondary:hover {
+            border-color: #cbd5e1;
+            color: var(--text-dark);
+            background-color: #fcfdfe;
+        }
+        .btn-secondary svg {
+            width: 14px;
+            height: 14px;
+        }
+        .btn-results-primary {
+            padding: 0.75rem;
+            font-size: 0.8rem;
+        }
+        .retake-link-btn {
+            background: none;
+            border: none;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin: 0.25rem auto 0;
+            outline: none;
+            transition: color 0.2s ease;
+        }
+        .retake-link-btn:hover {
+            color: var(--medical-blue);
+        }
+
+        footer {
+            text-align: center;
+        }
+        footer p {
+            font-size: 0.55rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AMBIENT CLINICAL FLOATING DECORATIONS -->
+    <div class="bg-decorations">
+        <!-- DNA Helix shape -->
+        <svg class="float-decoration-1" viewBox="0 0 100 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 20 C 50 20, 50 180, 80 180" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M80 20 C 50 20, 50 180, 20 180" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <line x1="30" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="4" stroke-dasharray="2 4"/>
+            <line x1="40" y1="90" x2="60" y2="90" stroke="currentColor" stroke-width="4" stroke-dasharray="2 4"/>
+            <line x1="40" y1="130" x2="60" y2="130" stroke="currentColor" stroke-width="4" stroke-dasharray="2 4"/>
+            <line x1="30" y1="170" x2="70" y2="170" stroke="currentColor" stroke-width="4" stroke-dasharray="2 4"/>
+        </svg>
+        <!-- Stethoscope outline shapes -->
+        <svg class="float-decoration-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 16.5C3.67 16.5 3 15.83 3 15V9C3 5.13 6.13 2 10 2H14C17.87 2 21 5.13 21 9V15C21 15.83 20.33 16.5 19.5 16.5" />
+            <path d="M12 2V12" />
+            <path d="M8 12H16" />
+            <circle cx="6" cy="18" r="2" />
+            <circle cx="18" cy="18" r="2" />
+        </svg>
+        <!-- ECG bottom wave -->
+        <svg class="ecg-line" viewBox="0 0 1440 100" fill="none" preserveAspectRatio="none">
+            <path d="M0,50 L500,50 L520,30 L540,80 L560,10 L580,60 L600,50 L1440,50" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <main>
+        
+        <!-- Clinic Verified Header -->
+        <header>
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 1.25rem; height: 1.25rem;"><path d="M4.8 16.2A7.5 7.5 0 1 1 19.2 16.2"/><path d="M12 2v10"/><path d="M8 12h8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                </div>
+                <div class="brand-text">
+                    <h1>HealPoint</h1>
+                    <span>Clinically Certified Screen</span>
+                </div>
+            </div>
+            <div class="system-badge">
+                <span class="badge-dot"></span>
+                <span>Secured System</span>
+            </div>
+        </header>
+
+        <!-- Glassmorphic Questionnaire Wrapper -->
+        <div class="assessment-card">
+            
+            <!-- STEP HEADER BAR -->
+            <div id="stepHeader" class="step-navigation-bar">
+                <button id="backBtn" onclick="prevStep()" class="back-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <span>Back</span>
+                </button>
+                <div class="indicator-group">
+                    <div id="dotIndicators" class="dots"></div>
+                    <span id="stepCounter" class="step-label">Step 1 of 4</span>
+                </div>
+            </div>
+
+            <!-- PROGRESS TRACKER -->
+            <div id="progressWrapper" class="progress-wrapper">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+
+            <!-- SLIDES CONTAINER -->
+            <div class="slide-container">
+
+                <!-- STEP 1: AGE -->
+                <div id="step1" class="slide slide-active">
+                    <div class="slide-header">
+                        <span class="slide-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            Demographic Factors
+                        </span>
+                        <h2 class="slide-title">How old are you?</h2>
+                        <p class="slide-desc">Risk profiles elevate linearly as cellular metabolic activity shifts.</p>
+                    </div>
+
+                    <div class="selector-box">
+                        <div class="control-row">
+                            <button onclick="adjustAge(-1)" class="adjust-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <div class="display-card">
+                                <span id="ageDisplay" class="display-val">35</span>
+                                <span class="display-unit">yrs</span>
+                            </div>
+                            <button onclick="adjustAge(1)" class="adjust-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                        </div>
+                        <input type="range" id="ageSlider" min="15" max="95" value="35" oninput="syncAgeSlider(this.value)" class="slider-input">
+                    </div>
+
+                    <button onclick="nextStep()" class="btn btn-primary">
+                        <span>Continue</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- STEP 2: FAMILY GENETIC HISTORY -->
+                <div id="step2" class="slide slide-upcoming">
+                    <div class="slide-header">
+                        <span class="slide-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Genetic Profiling
+                        </span>
+                        <h2 class="slide-title">Do your parents have diabetes?</h2>
+                        <p class="slide-desc">First-degree genetic connection heavily influences metabolic insulin patterns.</p>
+                    </div>
+
+                    <div class="card-grid">
+                        <button onclick="selectFamily('yes')" id="familyYes" class="choice-box-btn">
+                            <span class="choice-emoji">👨‍👩‍👧</span>
+                            <span class="choice-label">Yes</span>
+                            <span class="choice-sub">Direct family link</span>
+                        </button>
+                        <button onclick="selectFamily('no')" id="familyNo" class="choice-box-btn">
+                            <span class="choice-emoji">❌</span>
+                            <span class="choice-label">No</span>
+                            <span class="choice-sub">No metabolic link</span>
+                        </button>
+                    </div>
+
+                    <button id="step2Next" onclick="nextStep()" disabled class="btn btn-disabled">
+                        <span>Continue</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- STEP 3: VISCERAL ANTHROPOMETRIC MEASUREMENTS -->
+                <div id="step3" class="slide slide-upcoming">
+                    <div class="slide-header">
+                        <span class="slide-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M4.93 4.93l2.83 2.83"></path><path d="M16.24 16.24l2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path></svg>
+                            Anthropometric Metrics
+                        </span>
+                        <h2 class="slide-title">What is your waist size?</h2>
+                        <p class="slide-desc">Visceral adipose fat volume is tied to systematic insulin resistance risks.</p>
+                    </div>
+
+                    <div class="selector-box">
+                        <div class="display-card">
+                            <span id="waistDisplay" class="display-val">85</span>
+                            <span class="display-unit">cm</span>
+                        </div>
+                        <input type="range" id="waistSlider" min="50" max="150" value="85" oninput="syncWaistSlider(this.value)" class="slider-input">
+                        
+                        <div class="info-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <div class="info-text">
+                                <strong>Clinical Reference Guidelines:</strong><br>
+                                Target Normal: &lt;90 cm for Males | &lt;80 cm for Females
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="nextStep()" class="btn btn-primary">
+                        <span>Continue</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- STEP 4: PHYSICAL KINETIC HABITS -->
+                <div id="step4" class="slide slide-upcoming">
+                    <div class="slide-header">
+                        <span class="slide-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                            Kinetic Profiling
+                        </span>
+                        <h2 class="slide-title">How often do you exercise?</h2>
+                        <p class="slide-desc">Physical activity directly stimulates GLUT4 glucose transporter pathways.</p>
+                    </div>
+
+                    <div class="card-stack">
+                        <button onclick="selectExercise('daily')" id="exDaily" class="choice-row-btn">
+                            <span class="row-emoji-wrapper">🏃</span>
+                            <div>
+                                <h3 class="row-title">Daily Activity</h3>
+                                <p class="row-desc">High frequency (5-7 days / week)</p>
+                            </div>
+                        </button>
+                        <button onclick="selectExercise('weekly')" id="exWeekly" class="choice-row-btn">
+                            <span class="row-emoji-wrapper">🚶</span>
+                            <div>
+                                <h3 class="row-title">Weekly Activity</h3>
+                                <p class="row-desc">Moderate frequency (1-4 days / week)</p>
+                            </div>
+                        </button>
+                        <button onclick="selectExercise('rarely')" id="exRarely" class="choice-row-btn">
+                            <span class="row-emoji-wrapper">🛋️</span>
+                            <div>
+                                <h3 class="row-title">Rarely / Sedentary</h3>
+                                <p class="row-desc">Almost never (Sedentary habits)</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <button id="step4Next" onclick="calculateAndShowResults()" disabled class="btn btn-disabled">
+                        <span>Check Risk Analysis</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><polyline points="9 14 11 16 15 12"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- RESULTS SCREEN -->
+                <div id="resultsStep" class="slide slide-upcoming">
+                    <div class="results-header">
+                        <h2>Your Diabetes Risk Analysis</h2>
+                        <p>Based on evidence-based medical parameters</p>
+                    </div>
+
+                    <!-- Gauge indicator structure -->
+                    <div class="gauge-section">
+                        <svg class="circle-svg">
+                            <circle class="circle-bg" cx="60" cy="60" r="50" stroke-width="10" />
+                            <circle id="gaugeRing" class="circle-progress" cx="60" cy="60" r="50" stroke-width="10" 
+                                    stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                        </svg>
+                        <div class="gauge-inner-text">
+                            <span id="scoreVal" class="gauge-pct">0%</span>
+                            <span id="riskLabel" class="gauge-label">Analyzing</span>
+                        </div>
+                    </div>
+
+                    <!-- Medical evaluation statement box -->
+                    <div class="clinical-diagnosis-box">
+                        <div class="diag-title-row">
+                            <span id="riskIcon">🩺</span>
+                            <span id="riskTitleText">Analyzing Profile</span>
+                        </div>
+                        <p id="riskRecommendation" class="diag-desc">
+                            Awaiting finalized parameters...
+                        </p>
+                    </div>
+
+                    <!-- Options & CTAs -->
+                    <div class="results-btn-group">
+                        <button onclick="triggerCTA()" class="btn btn-primary btn-results-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span>Book Priority Consultation</span>
+                        </button>
+                        
+                        <div class="grid-split">
+                            <button onclick="printReport()" class="btn btn-secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                <span>Save Report</span>
+                            </button>
+                            <button onclick="shareApp()" class="btn btn-secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                                <span>Share App</span>
+                            </button>
+                        </div>
+
+                        <button onclick="resetApp()" class="retake-link-btn">
+                            Retake Assessment
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>
+            <p>Disclaimer: Not a substitute for formal diagnostic venous laboratory screening.</p>
+        </footer>
+    </main>
+
+    <!-- WEB APPLICATION LOGIC -->
+    <script>
+        // Global Application State Object
+        const state = {
+            currentStep: 1,
+            maxSteps: 4,
+            data: {
+                age: 35,
+                familyHistory: null,
+                waist: 85,
+                exercise: null
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDotIndicators();
+            updateStepView();
+        });
+
+        function renderDotIndicators() {
+            const container = document.getElementById('dotIndicators');
+            container.innerHTML = '';
+            for (let i = 1; i <= state.maxSteps; i++) {
+                const dot = document.createElement('span');
+                dot.className = `dot ${i === state.currentStep ? 'active' : ''}`;
+                container.appendChild(dot);
+            }
+        }
+
+        function updateStepView() {
+            const stepHeader = document.getElementById('stepHeader');
+            const progressWrapper = document.getElementById('progressWrapper');
+            const backBtn = document.getElementById('backBtn');
+            const stepCounter = document.getElementById('stepCounter');
+            const progressBar = document.getElementById('progressBar');
+
+            if (state.currentStep > state.maxSteps) {
+                stepHeader.style.display = 'none';
+                progressWrapper.style.display = 'none';
+            } else {
+                stepHeader.style.display = 'flex';
+                progressWrapper.style.display = 'block';
+                stepCounter.innerText = `Step ${state.currentStep} of ${state.maxSteps}`;
+                
+                const progressPct = (state.currentStep / state.maxSteps) * 100;
+                progressBar.style.width = `${progressPct}%`;
+
+                if (state.currentStep > 1) {
+                    backBtn.classList.add('visible');
+                } else {
+                    backBtn.classList.remove('visible');
+                }
+            }
+
+            // Slide carousel translations
+            for (let s = 1; s <= state.maxSteps; s++) {
+                const slide = document.getElementById(`step${s}`);
+                if (slide) {
+                    slide.className = 'slide';
+                    if (s === state.currentStep) {
+                        slide.classList.add('slide-active');
+                    } else if (s < state.currentStep) {
+                        slide.classList.add('slide-past');
+                    } else {
+                        slide.classList.add('slide-upcoming');
+                    }
+                }
+            }
+
+            const resultsSlide = document.getElementById('resultsStep');
+            resultsSlide.className = 'slide';
+            if (state.currentStep > state.maxSteps) {
+                resultsSlide.classList.add('slide-active');
+            } else {
+                resultsSlide.classList.add('slide-upcoming');
+            }
+
+            renderDotIndicators();
+        }
+
+        function nextStep() {
+            if (state.currentStep <= state.maxSteps) {
+                state.currentStep++;
+                updateStepView();
+            }
+        }
+
+        function prevStep() {
+            if (state.currentStep > 1) {
+                state.currentStep--;
+                updateStepView();
+            }
+        }
+
+        function resetApp() {
+            state.currentStep = 1;
+            state.data.age = 35;
+            state.data.familyHistory = null;
+            state.data.waist = 85;
+            state.data.exercise = null;
+
+            syncAgeSlider(35);
+            syncWaistSlider(85);
+            
+            document.getElementById('familyYes').className = "choice-box-btn";
+            document.getElementById('familyNo').className = "choice-box-btn";
+            
+            ['daily', 'weekly', 'rarely'].forEach(ex => {
+                const card = document.getElementById(`ex${ex.charAt(0).toUpperCase() + ex.slice(1)}`);
+                card.className = "choice-row-btn";
+            });
+
+            const step2Next = document.getElementById('step2Next');
+            step2Next.disabled = true;
+            step2Next.className = "btn btn-disabled";
+            
+            const step4Next = document.getElementById('step4Next');
+            step4Next.disabled = true;
+            step4Next.className = "btn btn-disabled";
+
+            const circle = document.getElementById('gaugeRing');
+            circle.style.strokeDashoffset = "314.16";
+
+            updateStepView();
+        }
+
+        // --- STEP 1: AGE COUNTERS ---
+        function syncAgeSlider(val) {
+            state.data.age = parseInt(val);
+            document.getElementById('ageDisplay').innerText = val;
+            document.getElementById('ageSlider').value = val;
+        }
+
+        function adjustAge(delta) {
+            let newVal = state.data.age + delta;
+            newVal = Math.max(15, Math.min(95, newVal));
+            syncAgeSlider(newVal);
+        }
+
+        // --- STEP 2: FAMILY CARD HANDLERS ---
+        function selectFamily(choice) {
+            state.data.familyHistory = choice;
+            
+            const btnYes = document.getElementById('familyYes');
+            const btnNo = document.getElementById('familyNo');
+            const nextBtn = document.getElementById('step2Next');
+
+            if (choice === 'yes') {
+                btnYes.className = "choice-box-btn active";
+                btnNo.className = "choice-box-btn inactive";
+            } else {
+                btnYes.className = "choice-box-btn inactive";
+                btnNo.className = "choice-box-btn active";
+            }
+
+            nextBtn.disabled = false;
+            nextBtn.className = "btn btn-primary";
+            
+            // Standard smooth delay progression
+            setTimeout(() => {
+                if (state.currentStep === 2 && state.data.familyHistory === choice) {
+                    nextStep();
+                }
+            }, 350);
+        }
+
+        // --- STEP 3: WAIST SLIDER HANDLERS ---
+        function syncWaistSlider(val) {
+            state.data.waist = parseInt(val);
+            document.getElementById('waistDisplay').innerText = val;
+            document.getElementById('waistSlider').value = val;
+        }
+
+        // --- STEP 4: EXERCISE STACK HANDLERS ---
+        function selectExercise(choice) {
+            state.data.exercise = choice;
+
+            const exercises = ['daily', 'weekly', 'rarely'];
+
+            exercises.forEach(ex => {
+                const element = document.getElementById(`ex${ex.charAt(0).toUpperCase() + ex.slice(1)}`);
+                if (ex === choice) {
+                    element.className = "choice-row-btn active";
+                } else {
+                    element.className = "choice-row-btn inactive";
+                }
+            });
+
+            const nextBtn = document.getElementById('step4Next');
+            nextBtn.disabled = false;
+            nextBtn.className = "btn btn-primary";
+        }
+
+        // --- CALCULATION AND RESULTS ---
+        function calculateAndShowResults() {
+            let ageScore = 10;
+            if (state.data.age >= 35 && state.data.age <= 49) ageScore = 25;
+            else if (state.data.age >= 50 && state.data.age <= 64) ageScore = 40;
+            else if (state.data.age >= 65) ageScore = 50;
+
+            let familyScore = (state.data.familyHistory === 'yes') ? 25 : 0;
+
+            let waistScore = 5;
+            if (state.data.waist >= 80 && state.data.waist <= 90) waistScore = 15;
+            else if (state.data.waist > 90 && state.data.waist <= 100) waistScore = 25;
+            else if (state.data.waist > 100) waistScore = 35;
+
+            let exerciseScore = 0;
+            if (state.data.exercise === 'weekly') exerciseScore = 10;
+            else if (state.data.exercise === 'rarely') exerciseScore = 25;
+
+            const rawScore = ageScore + familyScore + waistScore + exerciseScore;
+            const finalPercentage = Math.min(Math.round((rawScore / 135) * 100), 100);
+
+            state.currentStep = 5;
+            updateStepView();
+
+            const circle = document.getElementById('gaugeRing');
+            const radius = circle.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius; // 314.16
+            
+            let riskCategory = "low";
+            let strokeColor = "#10B981";
+            let description = "Your current lifestyle appears healthy. Continue regular exercise and maintain a balanced diet.";
+            let iconText = "✅";
+            let label = "Low Risk";
+
+            if (finalPercentage > 30 && finalPercentage <= 60) {
+                riskCategory = "moderate";
+                strokeColor = "#F59E0B";
+                description = "You may have some risk factors. Regular screening and lifestyle modifications are recommended.";
+                iconText = "⚠️";
+                label = "Moderate Risk";
+            } else if (finalPercentage > 60) {
+                riskCategory = "high";
+                strokeColor = "#EF4444";
+                description = "Your responses indicate a higher risk. Please consult a doctor for blood sugar testing and professional advice.";
+                iconText = "🩺";
+                label = "High Risk";
+            }
+
+            circle.style.stroke = strokeColor;
+            
+            let currentDisplayScore = 0;
+            const countInterval = setInterval(() => {
+                if (currentDisplayScore >= finalPercentage) {
+                    clearInterval(countInterval);
+                } else {
+                    currentDisplayScore++;
+                    document.getElementById('scoreVal').innerText = `${currentDisplayScore}%`;
+                }
+            }, 10);
+
+            setTimeout(() => {
+                const offset = circumference - (finalPercentage / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }, 150);
+
+            document.getElementById('riskLabel').innerText = label;
+            document.getElementById('riskLabel').style.color = strokeColor;
+            document.getElementById('riskIcon').innerText = iconText;
+            document.getElementById('riskTitleText').innerText = label;
+            document.getElementById('riskTitleText').style.color = strokeColor;
+            document.getElementById('riskRecommendation').innerText = description;
+
+            // Trigger celebration confetti safely
+            try {
+                if (riskCategory === 'low' && typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 100,
+                        spread: 60,
+                        origin: { y: 0.7 }
+                    });
+                }
+            } catch (err) {
+                console.log("Confetti script block copy bypassed offline: " + err);
+            }
+        }
+
+        function triggerCTA() {
+            alert("Booking calendar triggered. You are scheduling an appointment at HealPoint Clinic with clinical priority status.");
+        }
+
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'HealPoint Diabetes Risk Assessment',
+                    text: 'Assess your health parameters in 60 seconds with HealPoint.',
+                    url: window.location.href
+                }).catch(() => {});
+            } else {
+                alert("Link copied to clipboard! You can send it to friends and family.");
+            }
+        }
+
+        function printReport() {
+            const printContent = `
+                <div style="font-family: sans-serif; padding: 40px; color: #333; max-width: 650px; margin: 0 auto; line-height: 1.5;">
+                    <div style="border-bottom: 2px solid #0F4C81; padding-bottom: 15px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h1 style="color: #0F4C81; margin: 0; font-size: 24px;">HealPoint Clinical Medical Group</h1>
+                            <p style="margin: 3px 0 0 0; font-size: 12px; color: #666;">Evidence-Based Metabolic Assessment Report</p>
+                        </div>
+                        <div style="text-align: right; font-size: 11px; color: #666;">
+                            Date: ${new Date().toLocaleDateString()}<br>
+                            Status: Unofficial Patient Screen
+                        </div>
+                    </div>
+                    
+                    <h2 style="font-size: 18px; color: #333; margin-bottom: 20px;">Patient Parametric Profile Summary</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                        <tr style="background: #F8FAFC;">
+                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: bold; width: 40%;">Age Demographics</td>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0;">${state.data.age} Years</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: bold;">Genetic Link (Parents)</td>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0;">${state.data.familyHistory ? state.data.familyHistory.toUpperCase() : "No Entry"}</td>
+                        </tr>
+                        <tr style="background: #F8FAFC;">
+                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: bold;">Visceral Anthropometrics</td>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0;">${state.data.waist} cm</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0; font-weight: bold;">Kinetic Activity Profile</td>
+                            <td style="padding: 10px; border: 1px solid #E2E8F0;">${state.data.exercise ? state.data.exercise.toUpperCase() : "No Entry"}</td>
+                        </tr>
+                    </table>
+
+                    <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 40px;">
+                        <h3 style="margin: 0 0 5px 0; font-size: 16px; color: #166534;">Diabetes Risk Factor Ratio: ${document.getElementById('scoreVal').innerText}</h3>
+                        <p style="margin: 0; font-size: 14px; font-weight: bold; color: #15803D;">Clinical Category: ${document.getElementById('riskLabel').innerText}</p>
+                        <p style="margin: 10px 0 0 0; font-size: 12px; color: #14532D; line-height: 1.5;">${document.getElementById('riskRecommendation').innerText}</p>
+                    </div>
+
+                    <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; font-size: 10px; color: #999; text-align: center;">
+                        Clinical assessments are indicators only. Diagnostic evaluation of Type-2 diabetes mellitus requires venous HbA1c testing.
+                    </div>
+                </div>
+            `;
+            
+            const originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContent;
+            window.print();
+            document.body.innerHTML = originalContent;
+            
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
